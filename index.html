@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>☠ RYEDZ EXTREME SYSTEM ALERT ☠</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: black;
+        font-family: 'Courier New', monospace;
+        overflow: hidden;
+        text-align: center;
+        transition: background-color 0.01s, transform 0.01s, filter 0.1s;
+    }
+    #main {
+        position: relative;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10000;
+    }
+    h1 {
+        font-size: 3em;
+        margin-bottom: 10px;
+        color: #ff0000;
+        text-shadow: 0 0 20px #ff0000, 0 0 50px red;
+        animation: blink 0.1s infinite, shake 0.2s infinite;
+    }
+    @keyframes blink {
+        0%,50%,100% { opacity: 1; }
+        25%,75% { opacity: 0; }
+    }
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+        20%, 40%, 60%, 80% { transform: translateX(10px); }
+    }
+    input, button {
+        padding: 10px;
+        font-size: 1em;
+        margin-top: 10px;
+        border: 2px solid #ff0000;
+        background: black;
+        color: #ff0000;
+        border-radius: 8px;
+        z-index: 10001;
+        transition: all 0.2s;
+    }
+    input {
+        width: 250px;
+        letter-spacing: 2px;
+        font-weight: bold;
+    }
+    input:focus {
+        outline: none;
+        box-shadow: 0 0 20px red;
+    }
+    button:hover {
+        background: #ff0000;
+        color: black;
+        cursor: pointer;
+    }
+    #errorText {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        font-size: 60px;
+        font-weight: bold;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        pointer-events: none;
+        color: #ff0000;
+        text-shadow: 0 0 40px red, 0 0 80px darkred;
+        animation: flashText 0.1s infinite;
+        z-index: 9998;
+    }
+    @keyframes flashText {
+        0%,50%,100% { opacity: 1; }
+        25%,75% { opacity: 0; }
+    }
+    .matrixRain {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9995;
+        opacity: 0.7;
+        pointer-events: none;
+    }
+    .hackerText {
+        position: absolute;
+        color: #00ff00;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        pointer-events: none;
+        z-index: 9996;
+        text-shadow: 0 0 5px #00ff00;
+        opacity: 0;
+        animation: hackerAnim 5s linear forwards;
+    }
+    @keyframes hackerAnim {
+        0% { opacity: 0; transform: translateY(0); }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { opacity: 0; transform: translateY(-100px); }
+    }
+    #countdownOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: black;
+        color: red;
+        font-size: 10em;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 100000;
+        display: none;
+    }
+    #accessDenied {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: black;
+        color: red;
+        font-size: 5em;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 100000;
+        flex-direction: column;
+        display: none;
+    }
+</style>
+</head>
+<body>
+<div id="main">
+<h1>☠ RYEDZ EXTREME SYSTEM ALERT ☠</h1>
+<p style="color:white;">Masukkan kode rahasia untuk menghentikan kekacauan:</p>
+<input type="text" id="kode" placeholder="Masukkan kode rahasia" autocomplete="off">
+<button onclick="cekKode()">Kirim</button>
+<p id="pesan" style="margin-top:20px; font-size:18px;"></p>
+<p id="timer" style="color:#ff0000; font-size:20px; margin-top:10px;"></p>
+<div id="errorText">RYEDZ SYSTEM FAILURE</div>
+</div>
+
+<div id="countdownOverlay">5</div>
+<div id="accessDenied">
+    <div>ACCESS DENIED</div>
+    <div style="font-size: 0.5em; margin-top: 20px;">SISTEM TERKUNCI SELAMA 24 JAM</div>
+</div>
+
+<canvas id="matrixCanvas" class="matrixRain"></canvas>
+
+<audio id="sirine" src="https://www.soundjay.com/button/beep-07.wav" loop></audio>
+<audio id="glitch" src="https://www.myinstants.com/media/sounds/error.mp3"></audio>
+<audio id="countdown" src="https://www.soundjay.com/misc/sounds/bomb-countdown.mp3"></audio>
+<audio id="explosion" src="https://www.soundjay.com/explosion-sounds/explosion-01.mp3"></audio>
+
+<script>
+let countdown = 180; // Waktu dikurangi menjadi 3 menit
+let panikActive = false;
+let attempts = 0;
+const maxAttempts = 3;
+const timerEl = document.getElementById('timer');
+const pesanEl = document.getElementById('pesan');
+const sirine = document.getElementById('sirine');
+const glitch = document.getElementById('glitch');
+const countdownSound = document.getElementById('countdown');
+const explosion = document.getElementById('explosion');
+const errorText = document.getElementById('errorText');
+const kodeInput = document.getElementById('kode');
+const countdownOverlay = document.getElementById('countdownOverlay');
+const accessDenied = document.getElementById('accessDenied');
+
+// Matrix rain effect
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const matrixChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$#@%!^&*()_+}{[]|:;?><";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = [];
+for (let i = 0; i < columns; i++) {
+    drops[i] = Math.floor(Math.random() * canvas.height / fontSize);
+}
+
+function drawMatrix() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = '#0f0';
+    ctx.font = `${fontSize}px monospace`;
+    
+    for (let i = 0; i < drops.length; i++) {
+        const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        
+        drops[i]++;
+    }
+}
+
+// Aktifkan suara setelah klik pertama
+document.body.addEventListener('click', () => {
+    sirine.volume = 1.0;
+    sirine.play();
+    glitch.volume = 0.7;
+    glitch.play();
+    countdownSound.volume = 0.8;
+    explosion.volume = 1.0;
+    
+    // Mulai matrix rain
+    setInterval(drawMatrix, 50);
+    
+    // Hacker text effect
+    setInterval(createHackerText, 300);
+}, { once: true });
+
+const timerInterval = setInterval(() => {
+    let minutes = Math.floor(countdown/60);
+    let seconds = countdown % 60;
+    timerEl.textContent = `⏳ Waktu tersisa: ${minutes}m ${seconds}s`;
+    countdown--;
+    shakeScreenExtreme();
+    flashScreenExtreme();
+    autoScroll();
+    distortElements();
+    
+    if(countdown === 10) {
+        playCountdown();
+    }
+    
+    if(countdown < 0 && !panikActive){
+        panikActive = true;
+        startExtremePanik();
+        triggerExplosion();
+    }
+}, 100);
+
+// Cek kode rahasia
+function cekKode(){
+    const kode = kodeInput.value.trim();
+    
+    // Validasi tingkat tinggi
+    const now = new Date();
+    const hour = now.getHours();
+    const minute = now.getMinutes();
+    const timeCode = `T${hour}M${minute}`;
+    const expectedCode = `RyedzOverlord${timeCode}`;
+    
+    if(kode === expectedCode){
+        stopExtremePanik();
+        clearInterval(timerInterval);
+        sirine.pause();
+        glitch.pause();
+        countdownSound.pause();
+        pesanEl.style.color = "lime";
+        pesanEl.textContent = "✅ Sistem berhasil diamankan!";
+        errorText.style.display = 'none';
+        document.body.style.transform = 'scale(1)';
+        document.body.style.backgroundColor = 'black';
+    } else {
+        attempts++;
+        pesanEl.style.color = "red";
+        pesanEl.textContent = `❌ KODE SALAH! Percobaan ${attempts}/${maxAttempts}`;
+        
+        // Efek ketika salah
+        kodeInput.value = '';
+        kodeInput.style.backgroundColor = 'red';
+        kodeInput.style.color = 'white';
+        setTimeout(() => {
+            kodeInput.style.backgroundColor = 'black';
+            kodeInput.style.color = '#ff0000';
+        }, 500);
+        
+        if(attempts >= maxAttempts) {
+            lockSystem();
+        } else if(!panikActive){
+            panikActive = true;
+            startExtremePanik();
+        }
+    }
+}
+
+// Kunci sistem setelah percobaan maksimal
+function lockSystem() {
+    clearInterval(timerInterval);
+    sirine.pause();
+    countdownSound.pause();
+    explosion.play();
+    
+    // Tampilkan pesan access denied
+    accessDenied.style.display = 'flex';
+    
+    // Efek akhir yang mengerikan
+    setInterval(() => {
+        document.body.style.filter = `hue-rotate(${Math.random() * 360}deg)`;
+        document.body.style.transform = `scale(${1 + Math.random() * 0.5})`;
+        shakeScreenExtreme();
+    }, 50);
+}
+
+// Efek getar ekstrem
+function shakeScreenExtreme(){
+    const x = Math.random() * 100 - 50;
+    const y = Math.random() * 100 - 50;
+    const rot = Math.random() * 10 - 5;
+    document.body.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+}
+
+// Layar berkedip warna acak
+function flashScreenExtreme(){
+    const colors = ['#ff0000','#00ffcc','#ffff00','#ff6600','#ff00ff','#00ff00','#0000ff'];
+    document.body.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+}
+
+// Distorsi elemen acak
+function distortElements() {
+    if (Math.random() > 0.7) {
+        const allElements = document.querySelectorAll('*');
+        const randomElement = allElements[Math.floor(Math.random() * allElements.length)];
+        
+        if (randomElement && randomElement.style) {
+            randomElement.style.transform = `scale(${0.5 + Math.random()}) rotate(${Math.random() * 360}deg)`;
+            randomElement.style.filter = `blur(${Math.random() * 5}px)`;
+            
+            setTimeout(() => {
+                if (randomElement.style) {
+                    randomElement.style.transform = '';
+                    randomElement.style.filter = '';
+                }
+            }, 200);
+        }
+    }
+}
+
+// Auto scroll untuk bikin chaos
+function autoScroll(){
+    window.scrollBy(0, Math.random() > 0.5 ? 100 : -100);
+}
+
+// Popup spam
+let insaneInterval;
+function startExtremePanik(){
+    insaneInterval = setInterval(createExtremePopup, 30);
+}
+
+function stopExtremePanik(){
+    clearInterval(insaneInterval);
+}
+
+// Buat popup berantakan
+function createExtremePopup(){
+    const popup = document.createElement('div');
+    popup.textContent = "☠ SYSTEM COMPROMISED ☠";
+    popup.style.position = "fixed";
+    popup.style.top = Math.random()*95 + "%";
+    popup.style.left = Math.random()*95 + "%";
+    popup.style.backgroundColor = getRandomColor();
+    popup.style.color = "black";
+    popup.style.padding = `${15 + Math.random()*35}px ${20 + Math.random()*35}px`;
+    popup.style.fontWeight = "bold";
+    popup.style.border = "2px solid black";
+    popup.style.boxShadow = "0 0 30px black";
+    popup.style.borderRadius = "10px";
+    popup.style.fontFamily = "Courier New, monospace";
+    popup.style.fontSize = `${20 + Math.random()*40}px`;
+    popup.style.zIndex = 9997;
+    popup.style.transform = `rotate(${Math.random()*60 - 30}deg)`;
+    popup.style.animation = "blink 0.1s infinite";
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 5000);
+}
+
+// Buat teks hacker
+function createHackerText() {
+    if (Math.random() > 0.5) {
+        const hackerText = document.createElement('div');
+        hackerText.className = 'hackerText';
+        hackerText.textContent = generateHackerText();
+        hackerText.style.left = `${Math.random() * 90}%`;
+        hackerText.style.top = `${Math.random() * 90}%`;
+        document.body.appendChild(hackerText);
+        
+        setTimeout(() => {
+            hackerText.remove();
+        }, 5000);
+    }
+}
+
+function generateHackerText() {
+    const texts = [
+        "ACCESS DENIED",
+        "INTRUSION DETECTED",
+        "SYSTEM BREACHED",
+        "OVERRIDE FAILED",
+        "SECURITY COMPROMISED",
+        "DATA CORRUPTION IMMINENT",
+        "WARNING: UNAUTHORIZED ACCESS",
+        "CRITICAL FAILURE",
+        "INITIATING SELF-DESTRUCT",
+        "VIRUS DETECTED"
+    ];
+    return texts[Math.floor(Math.random() * texts.length)];
+}
+
+// Putar suara countdown
+function playCountdown() {
+    countdownSound.play();
+    
+    // Tampilkan overlay hitung mundur
+    let count = 5;
+    countdownOverlay.style.display = 'flex';
+    countdownOverlay.textContent = count;
+    
+    const countInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+            countdownOverlay.textContent = count;
+        } else {
+            clearInterval(countInterval);
+            countdownOverlay.style.display = 'none';
+        }
+    }, 1000);
+}
+
+// Trigger ledakan
+function triggerExplosion() {
+    explosion.play();
+    document.body.style.transform = 'scale(1.5)';
+    document.body.style.filter = 'brightness(500%)';
+    
+    setTimeout(() => {
+        document.body.style.transform = 'scale(1)';
+        document.body.style.filter = 'brightness(100%)';
+    }, 500);
+}
+
+// Warna acak popup
+function getRandomColor(){
+    const colors = ["#ff0000","#ff6600","#ffff00","#ff00ff","#00ccff","#33ff00"];
+    return colors[Math.floor(Math.random()*colors.length)];
+}
+
+// Blok klik kanan dan inspect element
+document.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    createExtremePopup();
+    attempts++;
+    if (attempts >= maxAttempts) lockSystem();
+});
+
+// Blok pintasan keyboard (F12, Ctrl+Shift+I, etc.)
+document.addEventListener('keydown', e => {
+    if (e.key === "F12" || 
+        (e.ctrlKey && e.shiftKey && e.key === "I") || 
+        (e.ctrlKey && e.shiftKey && e.key === "C") ||
+        (e.ctrlKey && e.shiftKey && e.key === "J") ||
+        (e.ctrlKey && e.key === "U")) {
+        e.preventDefault();
+        createExtremePopup();
+        attempts++;
+        if (attempts >= maxAttempts) lockSystem();
+    }
+});
+
+// Resize canvas ketika window diresize
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+</body>
+  </html>
